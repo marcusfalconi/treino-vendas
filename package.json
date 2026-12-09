@@ -1,0 +1,13 @@
+{
+  "name": "treino-vendas",
+  "version": "1.0.0",
+  "description": "Treino de vendas com clientes simulados por voz (Gemini Live)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

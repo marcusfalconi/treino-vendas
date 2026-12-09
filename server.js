@@ -19,7 +19,7 @@ const crypto = require('crypto');
 })();
 
 const CHAVE = process.env.GEMINI_API_KEY || '';
-const MODELO_VOZ = process.env.MODELO_VOZ || 'gemini-3.8-live';
+const MODELO_VOZ = process.env.MODELO_VOZ || 'gemini-4-live';
 const MODELO_FEEDBACK = process.env.MODELO_FEEDBACK || 'gemini-3.5-flash';
 const CODIGO_ACESSO = process.env.CODIGO_ACESSO || '';
 const PORTA = Number(process.env.PORT) || 3000;

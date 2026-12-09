@@ -99,26 +99,6 @@ async function rotaToken(req, res) {
   const achado = acharNivel(corpo.nicho, corpo.nivel);
   if (!achado) return json(res, 400, { erro: 'Nível inválido.' });
 
-  const agora = Date.now();
-  const base = {
-    uses: 1,
-    expireTime: new Date(agora + 30 * 60e3).toISOString(),
-    newSessionExpireTime: new Date(agora + 2 * 60e3).toISOString()
-  };
-  const criarToken = (extra) => fetch(`${API}/auth_tokens`, {
-    method: 'POST',
-    headers: { 'x-goog-api-key': CHAVE, 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.assign({}, base, extra))
-  });
-  // Tenta travar o token no modelo de voz; se a API não aceitar o campo, cria o token simples.
-  let resp = await criarToken({ bidiGenerateContentSetup: { model: `models/${MODELO_VOZ}` } });
-  if (resp.status === 400) resp = await criarToken({});
-  const dados = await resp.json().catch(() => ({}));
-  if (!resp.ok || !dados.name) {
-    console.error('Falha ao criar token:', resp.status, JSON.stringify(dados));
-    return json(res, 502, { erro: 'Não foi possível iniciar a ligação com o Google. ' + ((dados.error && dados.error.message) || '') });
-  }
-
   // Mensagem de configuração que o navegador manda ao abrir a conexão de voz.
   const setup = {
     model: `models/${MODELO_VOZ}`,
@@ -132,6 +112,27 @@ async function rotaToken(req, res) {
     inputAudioTranscription: {},
     outputAudioTranscription: {}
   };
+
+  const agora = Date.now();
+  const base = {
+    uses: 1,
+    expireTime: new Date(agora + 30 * 60e3).toISOString(),
+    newSessionExpireTime: new Date(agora + 2 * 60e3).toISOString()
+  };
+  const criarToken = (extra) => fetch(`${API}/auth_tokens`, {
+    method: 'POST',
+    headers: { 'x-goog-api-key': CHAVE, 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({}, base, extra))
+  });
+  // Trava o token no modelo e no roteiro do cliente; se a API não aceitar o campo, cria o token simples.
+  let resp = await criarToken({ bidiGenerateContentSetup: setup });
+  if (resp.status === 400) resp = await criarToken({});
+  const dados = await resp.json().catch(() => ({}));
+  if (!resp.ok || !dados.name) {
+    console.error('Falha ao criar token:', resp.status, JSON.stringify(dados));
+    return json(res, 502, { erro: 'Não foi possível iniciar a ligação com o Google. ' + ((dados.error && dados.error.message) || '') });
+  }
+
   json(res, 200, { token: dados.name, setup });
 }
 
